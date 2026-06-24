@@ -1,0 +1,186 @@
+{
+  "info": {
+    "name": "MLOps Pipeline Management API",
+    "description": "Complete Postman collection for the JAX-RS MLOps API coursework",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api/v1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Part 1 - Discovery",
+      "item": [
+        {
+          "name": "GET Discovery Endpoint",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Part 2 - Workspace Management",
+      "item": [
+        {
+          "name": "GET All Workspaces",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/workspaces"
+          }
+        },
+        {
+          "name": "GET Workspace by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/workspaces/WS-VISION-01"
+          }
+        },
+        {
+          "name": "HEAD Check Workspace Exists",
+          "request": {
+            "method": "HEAD",
+            "url": "{{baseUrl}}/workspaces/WS-NLP-02"
+          }
+        },
+        {
+          "name": "POST Create Workspace",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"teamName\": \"New Research Team\",\n  \"storageQuotaGb\": 200\n}"
+            },
+            "url": "{{baseUrl}}/workspaces"
+          }
+        },
+        {
+          "name": "DELETE Empty Workspace (204 expected)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/workspaces/WS-EMPTY-03"
+          }
+        },
+        {
+          "name": "DELETE Workspace With Models (409 expected)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/workspaces/WS-VISION-01"
+          }
+        },
+        {
+          "name": "GET Non-Existent Workspace (404 expected)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/workspaces/WS-INVALID-99"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Part 3 - Model Operations",
+      "item": [
+        {
+          "name": "GET All Models",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/models"
+          }
+        },
+        {
+          "name": "GET Models Filtered by DEPLOYED status",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/models?status=DEPLOYED",
+              "query": [{ "key": "status", "value": "DEPLOYED" }]
+            }
+          }
+        },
+        {
+          "name": "GET Models Filtered by TRAINING status",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/models?status=TRAINING",
+              "query": [{ "key": "status", "value": "TRAINING" }]
+            }
+          }
+        },
+        {
+          "name": "POST Create Model (valid workspaceId)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"framework\": \"PyTorch\",\n  \"status\": \"TRAINING\",\n  \"latestAccuracy\": 0.0,\n  \"workspaceId\": \"WS-VISION-01\"\n}"
+            },
+            "url": "{{baseUrl}}/models"
+          }
+        },
+        {
+          "name": "POST Create Model (invalid workspaceId - 422 expected)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"framework\": \"TensorFlow\",\n  \"workspaceId\": \"WS-NONEXISTENT-99\"\n}"
+            },
+            "url": "{{baseUrl}}/models"
+          }
+        },
+        {
+          "name": "GET Model by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/models/MOD-0001"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Part 4 - Evaluation Metrics Sub-Resource",
+      "item": [
+        {
+          "name": "GET Metrics for Model MOD-0001",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/models/MOD-0001/metrics"
+          }
+        },
+        {
+          "name": "POST Add Metric to Active Model (201 expected)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"accuracyScore\": 0.97\n}"
+            },
+            "url": "{{baseUrl}}/models/MOD-0001/metrics"
+          }
+        },
+        {
+          "name": "POST Add Metric to DEPRECATED Model (403 expected)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"accuracyScore\": 0.70\n}"
+            },
+            "url": "{{baseUrl}}/models/MOD-0003/metrics"
+          }
+        }
+      ]
+    }
+  ]
+}
